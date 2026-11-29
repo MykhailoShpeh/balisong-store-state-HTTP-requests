@@ -18,9 +18,11 @@ export function BalisongList({
     return (
         <>
             {
-                totalTypes == 0 && !loader
-                    ? <h3 className={css.searchTitle}>Нічого не знайдено... 😔</h3>
-                    : loader
+                // totalTypes == 0 &&
+                //  !loader
+                //     ? <h3 className={css.searchTitle}>Нічого не знайдено... 😔</h3>
+                //     :
+                     loader
                         ? <h3 className={css.searchTitle}>Елементи завантажуються</h3>
                         : <ul className={css.list}>
                             {children}

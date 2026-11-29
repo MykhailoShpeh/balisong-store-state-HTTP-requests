@@ -1,5 +1,7 @@
 import React, { Component } from "react";
 
+import { fetchUsers, loadData } from '@/services'
+
 import css from './FormRegistration.module.css'
 
 const INITIAL_STATE = {
@@ -23,7 +25,7 @@ export class FormRegistration extends Component {
         this.setState({ ...INITIAL_STATE });
     };
 
-    handleSubmit = event => {
+    handleSubmit = async event => {
         event.preventDefault();
         console.log("Підтвердження форми");
         const { loginInputValue, passwordInputValue, userName, userEmail, userPassword, userExperience, userAge, isActive = false, selectedKnifesIndxs = [] } = this.state;
@@ -33,7 +35,9 @@ export class FormRegistration extends Component {
         //todo отримати масив коритсувачів з localStorage, звірити заповнену інформацію з наявними користувачами,
         //todo якщо користувач з такою е. адресою існує, потрібно відмінити створення нового корисутвача
 
-        const users = JSON.parse(localStorage.getItem("users"))
+        const users = await loadData(fetchUsers) //? отримання нових користувачів 
+        console.log("users: ", users)
+
         //! змінна з boolean значеннм для умови
         const isEmailNotUnique = users.some(user => user.userEmail === userEmail)
         console.log("📩Такий Email є в db?:", isEmailNotUnique);
@@ -113,7 +117,7 @@ export class FormRegistration extends Component {
 
         return (
             <>
-                
+
                 <form
                     className={css.formRegistration}
                     onSubmit={this.handleSubmit}
@@ -168,7 +172,7 @@ export class FormRegistration extends Component {
                                 value="disciple"
                                 checked={userExperience === "disciple"}
                                 onChange={this.handleChange}
-                                
+
                             />
                         </label>
 
@@ -180,7 +184,7 @@ export class FormRegistration extends Component {
                                 value="master"
                                 checked={userExperience === "master"}
                                 onChange={this.handleChange}
-                                
+
                             />
                         </label>
 
@@ -238,7 +242,7 @@ export class FormRegistration extends Component {
                         </button>
                     </div>
                 </form>
-                </>
+            </>
         )
     }
 }

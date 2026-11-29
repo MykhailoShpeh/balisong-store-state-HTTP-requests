@@ -47,11 +47,11 @@ export class Select extends Component {
 
         const brands = [...new Set(balisongs.map(item => item.brand))];
 
-        console.log("-----------------------------------------------");
-        console.log("typeOfBrand: ", typeOfBrand)
+        // console.log("-----------------------------------------------");
+        // console.log("typeOfBrand: ", typeOfBrand)
         // console.log("📗brands: ", brands)
 
-        console.log("-----------------------------------------------");
+        // console.log("-----------------------------------------------");
 
         return (
             <div className={css.selectDiv}>

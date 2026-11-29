@@ -12,10 +12,12 @@ import { Select } from '@/components/Select/Select.jsx';
 import { updateSelectedModels } from '@/utils/updatesSelectedModels.js';
 import { Sorter } from '@/components/Sorter/Sorter.jsx';
 import { PriceFilter } from '@/components/PriceFilter/PriceFilter.jsx'
-import { Sidemenu } from '@/components/Sidemenu/Sidemenu.jsx';
 import { Footer } from '@/components/Footer/Footer.jsx';
 import { ListSorter } from '@/components/ListSorter/ListSorter.jsx'
 import debounce from "lodash.debounce";
+
+import axios from "axios";
+
 import css from './App.module.css';
 
 import {
@@ -47,9 +49,9 @@ export class App extends Component {
     inputSearchPlaceholder: "Введіть назву ножа", //! значення placeholder для inputSearch
     balisongsmanufactor: balisongs, //
     onlyInputSearchValue: [], //! значення пошукового інпута
-    showModal: true, //
+    showModal: false, //
     modalType: "", //
-    users: JSON.parse(localStorage.getItem("users")) || [],
+    users: [],
     activeUser: null, //! 🗣 активний (авторизований) користувач
     activeUserId: null, //! #️⃣🗣 індекс Активного (авторизованого) користувача 
     theme: "light", //* значення теми сайту
@@ -84,35 +86,35 @@ export class App extends Component {
 
   //!  метод, який відбувається зразу після монтування
   componentDidMount() {
-    let users = JSON.parse(localStorage.getItem("users"))
-    let activeUser = null;
+    // let users = JSON.parse(localStorage.getItem("users"))
+    // let activeUser = null;
 
-    if (!users) {
-      users = []
-      localStorage.setItem("users", JSON.stringify([]));
+    // if (!users) {
+    //   users = []
+    //   localStorage.setItem("users", JSON.stringify([]));
 
-    } else if (users.length > 0) {
-      activeUser = users.find(user => user.isActive === true) === undefined
-        ? null
-        : JSON.parse(localStorage.getItem("users")).find(user => user.isActive === true);
-    }
+    // } else if (users.length > 0) {
+    //   activeUser = users.find(user => user.isActive === true) === undefined
+    //     ? null
+    //     : JSON.parse(localStorage.getItem("users")).find(user => user.isActive === true);
+    // }
 
-    console.log("activeUser: ", activeUser)
+    // console.log("activeUser: ", activeUser)
 
-    //! пошук id активного користувача
-    const activeUserId = users.findIndex(user => user.isActive === true) === -1
-      ? null
-      : users.findIndex(user => user.isActive === true)
+    // //! пошук id активного користувача
+    // const activeUserId = users.findIndex(user => user.isActive === true) === -1
+    //   ? null
+    //   : users.findIndex(user => user.isActive === true)
 
-    console.log("activeUserId: ", activeUserId)
+    // console.log("activeUserId: ", activeUserId)
 
     this.getBalisongs()
 
-    this.setState({
-      activeUser,
-      activeUserId,
-      showModal: activeUser ? false : true
-    })
+    // this.setState({
+    //   activeUser,
+    //   activeUserId,
+    //   showModal: activeUser ? false : true
+    // })
   };
 
   //! 3.localStorage - Оновлення(синхронізація) localStorage при кожній зміні selectedKnifesIndxs
@@ -123,16 +125,16 @@ export class App extends Component {
         JSON.stringify(this.state.selectedKnifesIndxs)
       );
 
-      const users = JSON.parse(localStorage.getItem("users"))
+      // const users = JSON.parse(localStorage.getItem("users"))
 
-      users[this.state.activeUserId].selectedKnifesIndxs = this.state.selectedKnifesIndxs
+      // users[this.state.activeUserId].selectedKnifesIndxs = this.state.selectedKnifesIndxs
 
-      console.log("📗 users: ", users);
+      // console.log("📗 users: ", users);
 
-      localStorage.setItem(
-        "users",
-        JSON.stringify(users)
-      );
+      // localStorage.setItem(
+      //   "users",
+      //   JSON.stringify(users)
+      // );
 
       this.setState({
         selectedKnifesObjects: (JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || []).flatMap((item) => balisongs.filter((el) => item === el.id)), //! //! масив обраних моделей
@@ -140,12 +142,12 @@ export class App extends Component {
 
     }
 
-    if (prevState.users !== this.state.users) {
-      localStorage.setItem(
-        "users",
-        JSON.stringify(this.state.users)
-      );
-    }
+    // if (prevState.users !== this.state.users) {
+    //   localStorage.setItem(
+    //     "users",
+    //     JSON.stringify(this.state.users)
+    //   );
+    // }
   };
 
   allFiltration = () => {
@@ -413,9 +415,25 @@ export class App extends Component {
 
   }
 
-  handleSubmit = (user) => {
+  handleSubmit = async (user) => {
+
+    try {
+      //? Додаємо нового користувача на json-server
+      await axios.post("http://localhost:3001/users", user);
+      //? Отримуємо оновлений список користувачів з json-server
+      const response = await axios.get("http://localhost:3001/users")
+      console.log("✅ response.data: ", response.data)
+
+      //? Оновлюємо список користувачів users в State
+      this.setState({
+        users: response.data,
+      });
+    } catch (error) {
+      console.log('❌ Помилка запита users "http://localhost:3000/users":', error);
+    };
+
     this.setState(prevState => ({
-      users: [...prevState.users, user],
+      // users: [...prevState.users, user],
 
       modalType: 'Login',
     }))
@@ -549,22 +567,22 @@ export class App extends Component {
 
     const totalTypes = isCartButton ? selectedKnifesObjects.length : balisongsArray.length;
 
-    console.log("------------------------------------------------------------");
-    console.log("balisongsArray: ", balisongsArray);
-    console.log("selectedKnifesIndxs: ", selectedKnifesIndxs);
-    console.log('selectedKnifesObjects: ', selectedKnifesObjects);
-    console.log("Кількість типів ЛА:", totalTypes);
-    console.log("загальну кількість моделей <totalModels>", totalModels);
-    console.log("searchInputValue: ", searchInputValue);
-    console.log("radioButtonValue: ", radioButtonValue);
-    console.log("inputSearchPlaceholder: ", inputSearchPlaceholder);
-    console.log("selectedKnifesObjectsAfterFiltration: ", selectedKnifesObjectsAfterFiltration);
-    console.log("balisongsArrayAfterFiltration: ", balisongsArrayAfterFiltration);
-    console.log("onlyInputSearchValue: ", onlyInputSearchValue);
-    // console.log("📕Number з пустим рядком: ", Number(''));
-    console.log("activeUser: ", activeUser);
+    // console.log("------------------------------------------------------------");
+    // console.log("balisongsArray: ", balisongsArray);
+    // console.log("selectedKnifesIndxs: ", selectedKnifesIndxs);
+    // console.log('selectedKnifesObjects: ', selectedKnifesObjects);
+    // console.log("Кількість типів ЛА:", totalTypes);
+    // console.log("загальну кількість моделей <totalModels>", totalModels);
+    // console.log("searchInputValue: ", searchInputValue);
+    // console.log("radioButtonValue: ", radioButtonValue);
+    // console.log("inputSearchPlaceholder: ", inputSearchPlaceholder);
+    // console.log("selectedKnifesObjectsAfterFiltration: ", selectedKnifesObjectsAfterFiltration);
+    // console.log("balisongsArrayAfterFiltration: ", balisongsArrayAfterFiltration);
+    // console.log("onlyInputSearchValue: ", onlyInputSearchValue);
+    // // console.log("📕Number з пустим рядком: ", Number(''));
+    // console.log("activeUser: ", activeUser);
 
-    console.log("------------------------------------------------------------");
+    // console.log("------------------------------------------------------------");
 
     return (
       <>
@@ -579,7 +597,9 @@ export class App extends Component {
               }
 
               {modalType == "Registration" &&
-                <FormRegistration onClose={this.toggleModal} onSubmit={this.handleSubmit} />
+                <FormRegistration
+                  onSubmit={this.handleSubmit}
+                  onClose={this.toggleModal} />
               }
 
               {modalType == "Login" &&

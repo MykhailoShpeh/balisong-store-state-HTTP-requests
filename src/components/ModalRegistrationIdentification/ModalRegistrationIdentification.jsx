@@ -16,25 +16,25 @@ export class ModalRegistrationIdentification extends Component {
     handleKeyDownESC = event => {
         console.log("event.code:", event.code);
         if (event.code === "Escape") {
-            console.log("Натиснули ❌ESC, потрібно закрити модалку");
+            // console.log("Натиснули ❌ESC, потрібно закрити модалку");
             this.props.onClose()
         }
     }
 
     //! Для закриття модаки по кліку в Backdrop
     handleBackdropClick = event => {
-        console.log('Клікнули в Backdrop');
-        console.log('currentTarget: ', event.currentTarget);
-        console.log('target: ', event.target);
+        // console.log('Клікнули в Backdrop');
+        // console.log('currentTarget: ', event.currentTarget);
+        // console.log('target: ', event.target);
 
         if (event.currentTarget === event.target) {
-            console.log("Натиснули на backDrop, потрібно закрити модалку");
+            // console.log("Натиснули на backDrop, потрібно закрити модалку");
              this.props.onClose()
         }
 
     }
     componentDidMount() {
-        console.log('1️⃣❗️❗️.Modal componentDidMount');
+        // console.log('1️⃣❗️❗️.Modal componentDidMount');
 
         window.addEventListener(
             'keydown',
@@ -43,11 +43,11 @@ export class ModalRegistrationIdentification extends Component {
     }
 
     componentDidUpdate(prevProps, prevState) {
-        console.log("2️⃣❗️❗️.Modal componentDidUpdate");
+        // console.log("2️⃣❗️❗️.Modal componentDidUpdate");
     };
 
     componentWillUnmount() {
-        console.log('3️⃣❗️❗️.Modal componentWillUnmount');
+        // console.log('3️⃣❗️❗️.Modal componentWillUnmount');
 
         window.removeEventListener('keydown', this.handleKeyDownESC)
     };
