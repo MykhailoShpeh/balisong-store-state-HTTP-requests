@@ -23,7 +23,8 @@ import axios from "axios";
 import css from './App.module.css';
 
 import {
-  fetchBaliosngs
+  fetchBaliosngs,
+  fetchUsers
 } from '@/services'
 
 // //! Сортування, в якому моделі, яких немає в наявності знаходяться в кінці списку
@@ -55,7 +56,7 @@ export class App extends Component {
     modalType: "", //
     users: [],
     activeUser: null, //! 🗣 активний (авторизований) користувач
-    activeUserId: null, //! #️⃣🗣 індекс Активного (авторизованого) користувача 
+    activeUserId: (JSON.parse(localStorage.getItem("activeUserId")) || null), //! #️⃣🗣 індекс Активного (авторизованого) користувача 
     theme: "light", //* значення теми сайту
     loader: false,
   }
@@ -66,7 +67,12 @@ export class App extends Component {
       loader: true,
     })
     try {
-      const balisongs = await fetchBaliosngs();
+      const [balisongs, users] = await Promise.all([
+        fetchBaliosngs(),
+        fetchUsers(),
+      ]);
+
+      const activeUser = users.find(item => item.id === this.state.activeUserId)
 
       console.log("balisongs🗡️:", balisongs);
 
@@ -75,6 +81,7 @@ export class App extends Component {
       this.setState({
         balisongsArray: balisongs,
         balisongsArrayAfterFiltration: balisongs,
+        activeUser,
         loader: false,
       })
     } catch (error) {
@@ -441,30 +448,36 @@ export class App extends Component {
     }))
   }
 
-  handleLogIn = (user) => {
-    const users = JSON.parse(localStorage.getItem('users'));
+  handleLogIn = (userEmail, users) => {
+    // const users = JSON.parse(localStorage.getItem('users'));
+    console.log("🧑‍⚕️userEmail: ", userEmail)
     console.log("users: ", users)
-    const activeUser = users.find(item => item.userEmail === user.userEmail)
+    const activeUser = users.find(item => item.userEmail === userEmail)
     console.log("❗️🗣 Активний (авторизований) користувач__accountLogin:", activeUser); //!
 
-    activeUser.isActive = true
+    localStorage.setItem(
+      "activeUserId",
+      JSON.stringify(activeUser.id),
+    );
 
-    const activeUserId = users.findIndex(user => user.isActive === true)
+    // activeUser.isActive = true
+
+    const activeUserId = activeUser.id
 
     const selectedKnifesIndxs = activeUser.selectedKnifesIndxs
 
     console.log("selectedKnifesIndxs: ", selectedKnifesIndxs)
 
-    localStorage.setItem(
-      "users",
-      JSON.stringify(users),
-    );
+    // localStorage.setItem(
+    //   "users",
+    //   JSON.stringify(users),
+    // );
 
-    localStorage.setItem(
-      "selectedKnifesIndxs",
-      JSON.stringify(selectedKnifesIndxs)
+    // localStorage.setItem(
+    //   "selectedKnifesIndxs",
+    //   JSON.stringify(selectedKnifesIndxs)
 
-    )
+    // )
 
     console.log("users after: ", users)
     //todo var.1

@@ -1,5 +1,7 @@
 import React, { Component } from "react";
 
+import { fetchUsers, loadData } from '@/services'
+
 import css from './FormIdentification.module.css'
 
 const INITIAL_STATE = {
@@ -9,7 +11,7 @@ const INITIAL_STATE = {
 
 export class FormIdentification extends Component {
 
-    state = { 
+    state = {
         ...INITIAL_STATE
     }
 
@@ -17,18 +19,19 @@ export class FormIdentification extends Component {
         this.setState({ ...INITIAL_STATE });
     };
 
-    handleSubmit = event => {
+    handleSubmit = async event => {
         event.preventDefault();
 
-        console.log("Підтвердження форми");
+        // console.log("Підтвердження форми");
 
         const { userEmail, userPassword } = this.state;
 
-        console.log(`Login: ${userEmail}, Password: ${userPassword}`);
+        // console.log(`Login: ${userEmail}, Password: ${userPassword}`);
 
         //! Перевірка на наявність userEmail (Ідентифікація)
         //! 1. Забираємо users з localStorage
-        const users = JSON.parse(localStorage.getItem('users'));
+        const users = await loadData(fetchUsers) //? отримання нових користувачів 
+        console.log("users: ", users)
         console.log("users: ", users)
         //! 2. Створюємо змінну, яка дасть відповідь чи є цей користувач
         const isEmail = users.some(user => user.userEmail === userEmail)
@@ -49,11 +52,11 @@ export class FormIdentification extends Component {
         }
         alert(`Вітаю Вас, ${user.userName} 😊 \nІдентифікація/Аутентифікація пройдена ✅`);
 
-        this.props.onAccountLogin({ ...this.state });
+        this.props.onAccountLogin(userEmail, users);
         //! очищуємо поля всіх інпутів
         this.reset()
 
-        this.props.onClose
+        // this.props.onClose
     }
 
     handleChange = event => {
