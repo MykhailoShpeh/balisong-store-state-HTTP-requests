@@ -496,28 +496,16 @@ export class App extends Component {
     }))
   }
 
-  handleSignOut = () => {
-    console.log("⬇️Sign Out");
+  handleSignOut = async () => {
+  this.setState({
+    showModal: true,
+    modalType: "",
+    activeUser: null,
+    activeUserId: null,
 
-    const users = JSON.parse(localStorage.getItem("users"))
+  })
 
-    console.log("users ДО: ", users);
-
-    users[this.state.activeUserId].isActive = false
-
-    console.log("users Після: ", users);
-
-    localStorage.removeItem("selectedKnifesIndxs");
-
-    this.setState({
-      users,
-      activeUser: null,
-      activeUserId: null,
-      showModal: true,
-      modalType: "",
-      selectedKnifesObjects: (JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || []).flatMap((item) => balisongs.filter((el) => item === el.id)),
-      selectedKnifesIndxs: JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || [] //! масив індексів обраних моделей
-    })
+  localStorage.setItem("activeUserId", null)
   }
 
   handleChangeSortSelect = knifes => {
