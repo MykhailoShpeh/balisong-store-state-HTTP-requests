@@ -57,7 +57,7 @@ export class App extends Component {
     users: [],
     activeUser: null, //! 🗣 активний (авторизований) користувач
     activeUserId: (JSON.parse(localStorage.getItem("activeUserId")) || null), //! #️⃣🗣 індекс Активного (авторизованого) користувача 
-    theme: "light", //* значення теми сайту
+    theme: JSON.parse(localStorage.getItem("theme")) || "light", //* значення теми сайту
     loader: false,
   }
 
@@ -95,35 +95,14 @@ export class App extends Component {
 
   //!  метод, який відбувається зразу після монтування
   componentDidMount() {
-    // let users = JSON.parse(localStorage.getItem("users"))
-    // let activeUser = null;
-
-    // if (!users) {
-    //   users = []
-    //   localStorage.setItem("users", JSON.stringify([]));
-
-    // } else if (users.length > 0) {
-    //   activeUser = users.find(user => user.isActive === true) === undefined
-    //     ? null
-    //     : JSON.parse(localStorage.getItem("users")).find(user => user.isActive === true);
-    // }
-
-    // console.log("activeUser: ", activeUser)
-
-    // //! пошук id активного користувача
-    // const activeUserId = users.findIndex(user => user.isActive === true) === -1
-    //   ? null
-    //   : users.findIndex(user => user.isActive === true)
-
-    // console.log("activeUserId: ", activeUserId)
-
     this.getBalisongs()
 
-    // this.setState({
-    //   activeUser,
-    //   activeUserId,
-    //   showModal: activeUser ? false : true
-    // })
+    const theme = localStorage.getItem("theme");
+
+    if (!theme) {
+       localStorage.setItem("theme", JSON.stringify("light"));
+    
+    }
   };
 
   //! 3.localStorage - Оновлення(синхронізація) localStorage при кожній зміні selectedKnifesIndxs
@@ -528,12 +507,18 @@ export class App extends Component {
   }
 
   //! функція для зміни теми
-  toggleTheme = () => {
-    console.log("Тема змінилася 🌚")
-    this.setState(prevState => ({
+toggleTheme = () => {
+  console.log("Тема змінилася 🌚");
+
+  this.setState(
+    prevState => ({
       theme: prevState.theme === "light" ? "dark" : "light",
-    }));
-  };
+    }),
+    () => {
+      localStorage.setItem("theme", JSON.stringify(this.state.theme));
+    }
+  );
+};
 
   render() {
 
