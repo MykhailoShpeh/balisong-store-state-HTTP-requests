@@ -72,10 +72,12 @@ export class App extends Component {
         fetchUsers(),
       ]);
 
+      balisongs.sort((firstModel, secondModel) => firstModel.nameOfKnife.localeCompare(secondModel.nameOfKnife));
+
       const activeUser = users.find(item => item.id === this.state.activeUserId)
 
       console.log("balisongs🗡️:", balisongs);
-
+      
       await delay(1000); //? затримка завантаження
 
       this.setState({
