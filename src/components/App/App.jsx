@@ -24,7 +24,8 @@ import css from './App.module.css';
 
 import {
   fetchBaliosngs,
-  fetchUsers
+  fetchUsers,
+  updateUserSelectedModels
 } from '@/services'
 
 // //! Сортування, в якому моделі, яких немає в наявності знаходяться в кінці списку
@@ -42,7 +43,7 @@ export class App extends Component {
     balisongsArray: [], //
     title: 'Колекція балісонгів', //
     activeButton: "allButton", //
-    selectedKnifesIndxs: JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || [], //! масив індексів обраних ножів
+    selectedKnifesIndxs: [], //! масив індексів обраних ножів
     selectedKnifesObjects: (JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || []).flatMap((item) => balisongs.filter((el) => item === el.id)), //! //! масив обраних моделей
     isCartButton: false, //
     selectedKnifesObjectsAfterFiltration: (JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || []).flatMap((item) => balisongs.filter((el) => item === el.id)),
@@ -77,12 +78,13 @@ export class App extends Component {
       const activeUser = users.find(item => item.id === this.state.activeUserId)
 
       console.log("balisongs🗡️:", balisongs);
-      
+
       await delay(1000); //? затримка завантаження
 
       this.setState({
         balisongsArray: balisongs,
         balisongsArrayAfterFiltration: balisongs,
+        selectedKnifesIndxs: activeUser.selectedKnifesIndxs,
         activeUser,
         loader: false,
       })
@@ -107,6 +109,16 @@ export class App extends Component {
     }
   };
 
+  updateUserInDatabase = async () => {
+    const { activeUser, selectedKnifesIndxs } = this.state;
+    try {
+      await updateUserSelectedModels(activeUser?.id, selectedKnifesIndxs);
+      console.log("✅ selectedKnifesIndxs успішно оновлено:", selectedKnifesIndxs);
+    } catch (error) {
+      console.error("❌ Помилка оновлення користувача:", error);
+    };
+  };
+
   //! 3.localStorage - Оновлення(синхронізація) localStorage при кожній зміні selectedKnifesIndxs
   componentDidUpdate(prevProps, prevState) {
     if (this.state.activeUser && (prevState.selectedKnifesIndxs !== this.state.selectedKnifesIndxs)) {
@@ -115,29 +127,30 @@ export class App extends Component {
         JSON.stringify(this.state.selectedKnifesIndxs)
       );
 
-      // const users = JSON.parse(localStorage.getItem("users"))
-
-      // users[this.state.activeUserId].selectedKnifesIndxs = this.state.selectedKnifesIndxs
-
-      // console.log("📗 users: ", users);
-
-      // localStorage.setItem(
-      //   "users",
-      //   JSON.stringify(users)
-      // );
-
       this.setState({
         selectedKnifesObjects: (JSON.parse(localStorage.getItem("selectedKnifesIndxs")) || []).flatMap((item) => balisongs.filter((el) => item === el.id)), //! //! масив обраних моделей
       })
 
     }
 
-    // if (prevState.users !== this.state.users) {
-    //   localStorage.setItem(
-    //     "users",
-    //     JSON.stringify(this.state.users)
-    //   );
-    // }
+    if (
+      prevState.activeUser === this.state.activeUser
+      &&
+      prevState.selectedKnifesIndxs !== this.state.selectedKnifesIndxs
+      &&
+      (prevState.selectedKnifesIndxs.length || this.state.selectedKnifesIndxs.length)
+    ) {
+
+      console.log("‼️ Змінився масив індексів обраних моделей")
+
+      console.log("❓ prevState.selectedKnifesIndxs:", prevState.selectedKnifesIndxs);
+      console.log("❓ this.state.selectedKnifesIndxs:", this.state.selectedKnifesIndxs);
+
+      console.log("❓ prevState.activeUser:", prevState.activeUser);
+      console.log("❓ this.state.activeUser:", this.state.activeUser);
+
+      this.updateUserInDatabase();
+    }
   };
 
   allFiltration = () => {
@@ -483,7 +496,8 @@ export class App extends Component {
     modalType: "",
     activeUser: null,
     activeUserId: null,
-
+    selectedKnifesIndxs: [],
+    selectedKnifesObjects: [],
   })
 
   localStorage.setItem("activeUserId", null)

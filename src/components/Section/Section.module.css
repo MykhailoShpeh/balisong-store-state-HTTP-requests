@@ -1,5 +1,6 @@
 section {
     width: 100%;
+    min-height: 520px;
     margin: 0 auto;
     margin-top: 20px;
     background: var(--bg-color);

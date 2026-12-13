@@ -34,3 +34,18 @@ export async function fetchUsers() {
         throw err;
     }
 }
+
+export async function updateUserSelectedModels(activeUserId, selectedKnifesIndxs) {
+    const url = `${BASE_URL}${ENDPOINT_USERS}/${activeUserId}`;
+
+    try {
+        const response = await axios.patch(url, { selectedKnifesIndxs });
+        console.log("🅰️xios==>✅response-PATCHusers/userId:", response);
+        return response.data;
+    } catch (err) {
+        //! Помилка: Інша помилка
+        console.log("🅰️xios==>❌error-PATCHusers/userId(Інша помилка):", err);
+
+        throw err;
+    }
+}
