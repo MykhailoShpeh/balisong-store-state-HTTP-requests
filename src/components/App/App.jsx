@@ -84,10 +84,21 @@ export class App extends Component {
       this.setState({
         balisongsArray: balisongs,
         balisongsArrayAfterFiltration: balisongs,
-        selectedKnifesIndxs: activeUser.selectedKnifesIndxs,
-        activeUser,
         loader: false,
       })
+
+      if (activeUser) {
+        this.setState({
+          selectedKnifesIndxs: activeUser.selectedKnifesIndxs,
+        activeUser,
+        })
+      } else {
+        this.setState({
+          selectedKnifesIndxs: [],
+        })
+      }
+
+
     } catch (error) {
       console.error(error);
 
