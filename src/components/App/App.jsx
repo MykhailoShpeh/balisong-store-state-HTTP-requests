@@ -75,6 +75,14 @@ export class App extends Component {
 
       balisongs.sort((firstModel, secondModel) => firstModel.nameOfKnife.localeCompare(secondModel.nameOfKnife));
 
+      const arrayYes = balisongs.filter(item => item.photos);
+
+      const arrayNo = balisongs.filter(item => !item.photos);
+
+      balisongs.length = 0;
+
+      balisongs.push(...arrayYes, ...arrayNo)
+
       const activeUser = users.find(item => item.id === this.state.activeUserId)
 
       console.log("balisongs🗡️:", balisongs);
@@ -90,7 +98,7 @@ export class App extends Component {
       if (activeUser) {
         this.setState({
           selectedKnifesIndxs: activeUser.selectedKnifesIndxs,
-        activeUser,
+          activeUser,
         })
       } else {
         this.setState({
@@ -115,8 +123,8 @@ export class App extends Component {
     const theme = localStorage.getItem("theme");
 
     if (!theme) {
-       localStorage.setItem("theme", JSON.stringify("light"));
-    
+      localStorage.setItem("theme", JSON.stringify("light"));
+
     }
   };
 
@@ -502,16 +510,16 @@ export class App extends Component {
   }
 
   handleSignOut = async () => {
-  this.setState({
-    showModal: true,
-    modalType: "",
-    activeUser: null,
-    activeUserId: null,
-    selectedKnifesIndxs: [],
-    selectedKnifesObjects: [],
-  })
+    this.setState({
+      showModal: true,
+      modalType: "",
+      activeUser: null,
+      activeUserId: null,
+      selectedKnifesIndxs: [],
+      selectedKnifesObjects: [],
+    })
 
-  localStorage.setItem("activeUserId", null)
+    localStorage.setItem("activeUserId", null)
   }
 
   handleChangeSortSelect = knifes => {
@@ -534,18 +542,18 @@ export class App extends Component {
   }
 
   //! функція для зміни теми
-toggleTheme = () => {
-  console.log("Тема змінилася 🌚");
+  toggleTheme = () => {
+    console.log("Тема змінилася 🌚");
 
-  this.setState(
-    prevState => ({
-      theme: prevState.theme === "light" ? "dark" : "light",
-    }),
-    () => {
-      localStorage.setItem("theme", JSON.stringify(this.state.theme));
-    }
-  );
-};
+    this.setState(
+      prevState => ({
+        theme: prevState.theme === "light" ? "dark" : "light",
+      }),
+      () => {
+        localStorage.setItem("theme", JSON.stringify(this.state.theme));
+      }
+    );
+  };
 
   render() {
 

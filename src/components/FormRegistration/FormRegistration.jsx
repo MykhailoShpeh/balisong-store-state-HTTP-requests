@@ -28,7 +28,7 @@ export class FormRegistration extends Component {
     handleSubmit = async event => {
         event.preventDefault();
         console.log("Підтвердження форми");
-        const { loginInputValue, passwordInputValue, userName, userEmail, userPassword, userExperience, userAge, isActive = false, selectedKnifesIndxs = [] } = this.state;
+        const { loginInputValue, passwordInputValue, userName, userEmail, userPassword, userExperience, userAge, isActive = false, selectedKnifesIndxs = [], theme = "light" } = this.state;
         console.log(`Login: ${loginInputValue}, Password: ${passwordInputValue}`);
         // this.props.onSubmit({ ...this.state });
 
@@ -54,7 +54,8 @@ export class FormRegistration extends Component {
             userExperience,
             userAge,
             isActive,
-            selectedKnifesIndxs
+            selectedKnifesIndxs,
+            theme
         });
         //! очищуємо поля всіх інпутів
         this.reset()
