@@ -10,6 +10,14 @@ export class ListSorter extends Component {
         sortType: "default"
     }
 
+    componentDidUpdate(prevProps) {
+        if (prevProps.reset !== this.props.reset) {
+            this.setState({
+                 sortType: "default"
+            });
+        }
+    }
+
     handleChange = event => {
         const { value } = event.currentTarget;
 

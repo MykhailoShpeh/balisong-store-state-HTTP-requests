@@ -2,8 +2,8 @@ import { useState } from "react";
 import css from './PriceFilter.module.css'
 
 export function PriceFilter(
-   { balisongs,
-    onFilteredProducts}
+    { balisongs,
+        onFilteredProducts }
 ) {
 
     // console.log("👻balisongs: ", balisongs)
@@ -50,8 +50,23 @@ export function PriceFilter(
                 />
             </form>
 
+            <input
+                type="range"
+                min="0"
+                max="1000"
+                value={minPrice}
+                // onChange={handleMinChange}
+            />
+
+            <input
+                type="range"
+                min="0"
+                max="1000"
+                value={maxPrice}
+                // onChange={handleMaxChange}
+            />
+
             <button onClick={handleFilter}>Застосувати</button>
-            {/* <span className={`${css.priceSpan} ${css.line}`}></span> */}
         </div>
     )
 

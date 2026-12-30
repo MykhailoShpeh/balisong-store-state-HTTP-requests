@@ -10,6 +10,14 @@ export class Select extends Component {
         typeOfBrand: "all"
     }
 
+    componentDidUpdate(prevProps) {
+        if (prevProps.reset !== this.props.reset) {
+            this.setState({
+                typeOfBrand: "all"
+            });
+        }
+    }
+
     handleChange = event => {
         //! Деструктуризуємо:
         const { name, value } = event.currentTarget;

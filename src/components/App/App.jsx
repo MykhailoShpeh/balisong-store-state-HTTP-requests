@@ -53,13 +53,15 @@ export class App extends Component {
     inputSearchPlaceholder: "Введіть назву ножа", //! значення placeholder для inputSearch
     balisongsmanufactor: balisongs, //
     onlyInputSearchValue: [], //! значення пошукового інпута
-    showModal: false, //
+    showModal: true, //
     modalType: "", //
     users: [],
     activeUser: null, //! 🗣 активний (авторизований) користувач
     activeUserId: (JSON.parse(localStorage.getItem("activeUserId")) || null), //! #️⃣🗣 індекс Активного (авторизованого) користувача 
     theme: JSON.parse(localStorage.getItem("theme")) || "light", //* значення теми сайту
     loader: false,
+    reset: false,
+    balisongsForReset: [],
   }
 
   //? функція для завантаження ножів та користувачів
@@ -83,9 +85,12 @@ export class App extends Component {
 
       balisongs.push(...arrayYes, ...arrayNo)
 
+      const balisongsForReset = [...balisongs]
+
       const activeUser = users.find(item => item.id === this.state.activeUserId)
 
       console.log("balisongs🗡️:", balisongs);
+      console.log("balisongsForReset🗡️:", balisongsForReset);
 
       await delay(1000); //? затримка завантаження
 
@@ -93,6 +98,7 @@ export class App extends Component {
         balisongsArray: balisongs,
         balisongsArrayAfterFiltration: balisongs,
         loader: false,
+        balisongsForReset,
       })
 
       if (activeUser) {
@@ -517,9 +523,21 @@ export class App extends Component {
       activeUserId: null,
       selectedKnifesIndxs: [],
       selectedKnifesObjects: [],
+      balisongsArray: this.state.balisongsForReset,
+      //! очистити всі фільтри та привести застосунок до початкового стану
+
+      title: 'Колекція балісонгів',
+      activeButton: "allButton",
+      isCartButton: false,
+      searchInputValue: "",
+      radioButtonValue: "name",
+      inputSearchPlaceholder: "Введіть назву ножа",
+      onlyInputSearchValue: [],
+      reset: true
     })
 
-    localStorage.setItem("activeUserId", null)
+    localStorage.removeItem("activeUserId")
+    localStorage.removeItem("selectedKnifesIndxs")
   }
 
   handleChangeSortSelect = knifes => {
@@ -574,7 +592,7 @@ export class App extends Component {
       activeUser,
       theme,
       loader,
-
+      reset
     } = this.state; //! деструктуризація, замість this.state.expample пишемо examp;e
 
     //! Рахуємо загальну кількість моделей <totalModels> виходячи з наявності фактичної ціни
@@ -654,7 +672,7 @@ export class App extends Component {
             totalTypes={totalTypes}
             totalModels={totalModels}
             searchInputValue={searchInputValue}
-            select={<Select onGetmanufactor={this.getmanufactor} />}
+            select={<Select onGetmanufactor={this.getmanufactor} reset={reset} />}
             sorter={
               <Sorter
                 onHandleChangeInputSearchValue={this.handleChangeInputSearchValue}
@@ -677,7 +695,7 @@ export class App extends Component {
               activeUser={activeUser}
               loader={loader}
             >
-              <ListSorter handleSort={this.handleChangeSortSelect} />
+              <ListSorter handleSort={this.handleChangeSortSelect} reset={reset} />
             </BalisongList>
           </Section>
           <Footer />

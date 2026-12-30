@@ -21,7 +21,7 @@ export function Sorter({
                     />
                     Назва
                 </label>
-                <label className={radioButtonValue === "price" ? css.active : null}>
+                {/* <label className={radioButtonValue === "price" ? css.active : null}>
                     <input
                         type="radio"
                         name="sort"
@@ -30,7 +30,7 @@ export function Sorter({
                         onChange={onHandleChangeRadioButtonValue}
                     />
                     Ціна
-                </label>
+                </label> */}
                 {/* <label className={radioButtonValue === "typeOfBlade" ? css.active : null}>
                     <select
                         name="sort"
